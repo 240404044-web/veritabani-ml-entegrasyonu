@@ -1,0 +1,84 @@
+erDiagram
+    CUSTOMERS ||--o| SUBSCRIPTIONS : "sahiptir (1:1)"
+    CUSTOMERS ||--o| USAGE_METRICS : "üretir (1:1)"
+    CUSTOMERS ||--o| CUSTOMER_DOCUMENTS_JSONB : "arşivlenir (1:1)"
+    CUSTOMERS ||--o{ CHURN_PREDICTIONS : "tahmin_edilir (1:N)"
+    MODEL_RUNS ||--o{ CHURN_PREDICTIONS : "üretir (1:N)"
+
+    CUSTOMERS {
+        serial customer_id PK
+        varchar customer_code UK
+        varchar full_name
+        smallint age
+        varchar gender
+        varchar city
+        boolean senior_citizen
+        boolean partner
+        boolean dependents
+        timestamptz created_at
+    }
+
+    SUBSCRIPTIONS {
+        serial subscription_id PK
+        int customer_id FK
+        smallint tenure_months
+        varchar contract_type
+        varchar internet_service
+        boolean tech_support
+        boolean online_security
+        boolean paperless_billing
+        varchar payment_method
+        numeric monthly_charges
+        numeric total_charges
+        boolean actual_churn
+        timestamptz updated_at
+    }
+
+    USAGE_METRICS {
+        serial metric_id PK
+        int customer_id FK
+        numeric avg_monthly_gb
+        smallint support_tickets_90d
+        smallint late_payments_12m
+        smallint login_frequency_30d
+        smallint satisfaction_score
+        timestamptz recorded_at
+    }
+
+    CUSTOMER_DOCUMENTS_JSONB {
+        serial doc_id PK
+        int customer_id FK
+        jsonb payload
+        timestamptz created_at
+    }
+
+    MODEL_RUNS {
+        serial run_id PK
+        varchar algorithm_name
+        boolean is_best_model
+        int train_rows
+        int test_rows
+        numeric accuracy
+        numeric precision_score
+        numeric recall_score
+        numeric f1_score
+        numeric roc_auc
+        numeric sql_fetch_ms
+        numeric train_time_ms
+        jsonb confusion_matrix
+        jsonb feature_importance
+        jsonb hyperparameters
+        timestamptz created_at
+    }
+
+    CHURN_PREDICTIONS {
+        serial prediction_id PK
+        int customer_id FK
+        int run_id FK
+        boolean predicted_churn
+        numeric churn_probability
+        varchar risk_segment
+        varchar prediction_source
+        jsonb feature_snapshot
+        timestamptz predicted_at
+    }

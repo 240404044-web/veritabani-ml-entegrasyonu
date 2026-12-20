@@ -1,0 +1,26 @@
+flowchart LR
+    subgraph Client["İstemci Katmanı"]
+        UI["Web Dashboard<br/>(HTML5 / Tailwind / Chart.js)"]
+        APIUser["REST İstemcisi / Swagger"]
+    end
+
+    subgraph Backend["Uygulama & ML Katmanı (Docker: FastAPI + scikit-learn)"]
+        API["FastAPI REST API<br/>(HTTP / JSON - Port 8000)"]
+        CacheCheck{"Redis Önbellek<br/>Kontrolü"}
+        ML["ML Pipeline<br/>(ColumnTransformer +<br/>LogReg / RF / kNN)"]
+    end
+
+    subgraph Data["Veri & Önbellek Katmanı (Docker)"]
+        Redis[("Redis 7<br/>(Önbellek - Port 6379)")]
+        PG[("PostgreSQL 16<br/>(İlişkisel 3NF + JSONB<br/>Port 5432)")]
+    end
+
+    UI -->|HTTP/REST| API
+    APIUser -->|HTTP/REST| API
+    API -->|Özet & Tahmin Okuma| CacheCheck
+    CacheCheck -->|Cache Hit| Redis
+    CacheCheck -->|Cache Miss -> SQL| PG
+    API -->|Eğitim / Canlı Tahmin| ML
+    ML -->|"1. SQL JOIN ile Veri Çekme (TCP/psycopg)"| PG
+    ML -->|"2. Metrikler (model_runs) & Tahminler (churn_predictions)"| PG
+    API -->|Önbellek Güncelleme / Invalidation| Redis
